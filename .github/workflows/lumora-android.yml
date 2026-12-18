@@ -2,7 +2,7 @@ name: LUMORA AI Android Build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "**" ]
     paths:
       - "LumoraAI_Android/**"
       - ".github/workflows/lumora-android.yml"
@@ -35,9 +35,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="lumora-v0.5.0-${GITHUB_RUN_NUMBER}"
+          TAG="lumora-v0.6.0-${GITHUB_RUN_NUMBER}"
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          gh release create "$TAG" "$APK#LUMORA-AI-0.5.0.apk" \
-            --title "LUMORA AI 0.5.0 Beta" \
+          gh release create "$TAG" "$APK#LUMORA-AI-0.6.0.apk" \
+            --title "LUMORA AI 0.6.0 Beta" \
             --notes "Experimental Android APK. Built by GitHub Actions for device testing." \
             --latest=false
