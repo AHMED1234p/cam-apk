@@ -62,11 +62,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -287,8 +285,9 @@ private fun LumoraCamera() {
             ) {
                 if (hasPermission) {
                     AndroidView(
-                        modifier = Modifier.fillMaxSize().graphicsLayer {
-                            colorFilter = ColorFilter.colorMatrix(ColorMatrix(colorMatrixFor(selectedLook.key)))
+                        modifier = Modifier.fillMaxSize().drawWithContent {
+                            drawContent()
+                            drawRect(lookOverlay(selectedLook.key))
                         },
                         factory = { ctx -> PreviewView(ctx).apply {
                             scaleType = PreviewView.ScaleType.FILL_CENTER
@@ -562,4 +561,13 @@ private fun saveFilteredPhoto(context: Context, source: File, filter: String): U
         context.contentResolver.delete(uri, null, null)
         null
     }
+}
+
+private fun lookOverlay(key: String): Color = when (key) {
+    "golden" -> Color(0x33FFB347)
+    "noir" -> Color(0x1F202020)
+    "vivid" -> Color(0x12FF3355)
+    "cinematic" -> Color(0x26305A70)
+    "matte" -> Color(0x1FE5D5B8)
+    else -> Color.Transparent
 }
