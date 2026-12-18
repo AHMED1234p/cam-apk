@@ -25,41 +25,31 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-
       - name: Install native build tools
         run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-
       - name: Build debug APK
         run: gradle assembleDebug
-
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
           name: LUMORA-AI-0.8.0
           path: app/build/outputs/apk/debug/app-debug.apk
-
       - name: Publish branch APK for device testing
         if: github.event_name == 'push'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="lumora-v0.8.0-\${GITHUB_RUN_NUMBER}"
+          TAG="lumora-v0.8.0-${GITHUB_RUN_NUMBER}"
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          gh release create "$TAG" "$APK#LUMORA-AI-0.8.0.apk" \\
-            --title "LUMORA AI 0.8.0 Beta" \\
-            --notes "Experimental Camera2 capability and native YUV processing foundation. Device validation required." \\
-            --prerelease --latest=false
+          gh release create "$TAG" "$APK#LUMORA-AI-0.8.0.apk" --title "LUMORA AI 0.8.0 Beta" --notes "Experimental Camera2 capability and native YUV processing foundation. Device validation required." --prerelease --latest=false
