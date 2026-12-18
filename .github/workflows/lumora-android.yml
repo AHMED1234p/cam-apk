@@ -8,6 +8,9 @@ on:
       - ".github/workflows/lumora-android.yml"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -28,8 +31,13 @@ jobs:
           gradle-version: 8.9
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: lumora-ai-debug-apk
-          path: LumoraAI_Android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="lumora-v0.5.0-${GITHUB_RUN_NUMBER}"
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          gh release create "$TAG" "$APK#LUMORA-AI-0.5.0.apk" \
+            --title "LUMORA AI 0.5.0 Beta" \
+            --notes "Experimental Android APK. Built by GitHub Actions for device testing." \
+            --latest=false
