@@ -133,7 +133,7 @@ private fun LumoraCamera() {
     var showGrid by remember { mutableStateOf(true) }
     var showPro by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
-    var showTemplates by remember { mutableStateOf(true) }
+    var showTemplates by remember { mutableStateOf(false) }
     var videoMode by remember { mutableStateOf(false) }
     var recording by remember { mutableStateOf<Recording?>(null) }
     var isRecording by remember { mutableStateOf(false) }
@@ -267,6 +267,9 @@ private fun LumoraCamera() {
                         Icon(Icons.Default.Settings, contentDescription = "Settings", tint = if (showSettings) Color(0xFFE7C477) else Color.White)
                     }
                 }
+                TextButton(onClick = { showTemplates = !showTemplates }) {
+                    Text(if (showTemplates) "CLOSE" else "RECIPES", color = Color(0xFFE7C477), fontSize = 9.sp, letterSpacing = 1.sp)
+                }
             }
 
             Box(
@@ -339,7 +342,7 @@ private fun LumoraCamera() {
             }
 
             Row(Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("LIVE LOOKS", color = Color(0xFFAEB3BE), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.8.sp, modifier = Modifier.weight(1f))
+                Text("LOOKS", color = Color(0xFFAEB3BE), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.8.sp, modifier = Modifier.weight(1f))
                 Text(selectedLook.name, color = Color(0xFFD9B66F), fontSize = 10.sp)
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -359,10 +362,6 @@ private fun LumoraCamera() {
                 }
             }
 
-            Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("SHOOTING RECIPES", color = Color(0xFFAEB3BE), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp, modifier = Modifier.weight(1f))
-                TextButton(onClick = { showTemplates = !showTemplates }) { Text(if (showTemplates) "إخفاء" else "عرض", color = Color(0xFFD9B66F), fontSize = 9.sp) }
-            }
             AnimatedVisibility(showTemplates) {
                 Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     templates.forEach { item ->
@@ -496,7 +495,7 @@ private fun LumoraCamera() {
                 }
                 IconButton(onClick = { showPro = !showPro }) { Icon(Icons.Default.Tune, contentDescription = "Pro controls", tint = if (showPro) Color(0xFFD9B66F) else Color.White) }
             }
-            Text(if (isRecording) "● RECORDING" else "LUMORA AI  •  0.6.0 BETA", color = if (isRecording) Color(0xFFFF6666) else Color(0xFF696B73), fontSize = 8.sp, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 5.dp))
+            Text(if (isRecording) "● RECORDING" else "LUMORA AI  •  0.7.0 BETA", color = if (isRecording) Color(0xFFFF6666) else Color(0xFF696B73), fontSize = 8.sp, letterSpacing = 2.sp, modifier = Modifier.padding(bottom = 5.dp))
         }
     }
 }
