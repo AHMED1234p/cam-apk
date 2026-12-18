@@ -45,20 +45,32 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - name: Build debug APK
+      - name: Build release candidate APK
         run: |
-          echo "Building LUMORA AI 0.8.0 from the Android project root."
-          gradle assembleDebug
-      - name: Upload APK build artifact
+          echo "Building LUMORA AI 0.8.1 from the Android project root."
+          gradle --no-daemon clean assembleDebug
+      - name: Validate APK package, alignment, and signature
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="/usr/local/lib/android/sdk/build-tools/35.0.0"
+          test -s "$APK"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | head -n 5
+          sha256sum "$APK"
+      - name: Upload validated APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LUMORA-AI-0.8.0
+          name: LUMORA-AI-0.8.1-validated
           path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish branch APK for device testing
+      - name: Publish direct APK download
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="lumora-v0.8.0-${GITHUB_RUN_NUMBER}"
+          TAG="lumora-v0.8.1-${GITHUB_RUN_NUMBER}"
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          gh release create "$TAG" "$APK#LUMORA-AI-0.8.0.apk" --title "LUMORA AI 0.8.0 Beta" --notes "Experimental Camera2 capability and native YUV processing foundation. Device validation required." --prerelease --latest=false
+          gh release create "$TAG" "$APK#LUMORA-AI-0.8.1.apk" \
+            --title "LUMORA AI 0.8.1 Beta" \
+            --notes "Rebuilt and validated APK package, alignment, and debug signature. Experimental device build; runtime testing on the target phone is still required." \
+            --prerelease --latest=false
