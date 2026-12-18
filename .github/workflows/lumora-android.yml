@@ -30,10 +30,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Locate Android SDK command line tools
+        run: |
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager not found under $SDK_ROOT"; exit 1; fi
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses
-      - name: Install native build tools
-        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Install Android and native build packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
