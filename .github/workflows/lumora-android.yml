@@ -30,25 +30,35 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Locate Android SDK command line tools
+        run: |
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then echo "sdkmanager not found under $SDK_ROOT"; exit 1; fi
+          echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses
+      - name: Install Android and native build packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: |
+          echo "Building LUMORA AI 0.8.0 from the Android project root."
+          gradle assembleDebug
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: LUMORA-AI-0.7.0
-          path: LumoraAI_Android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Publish direct APK download
+          name: LUMORA-AI-0.8.0
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish branch APK for device testing
         if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="lumora-v0.7.0-${GITHUB_RUN_NUMBER}"
+          TAG="lumora-v0.8.0-${GITHUB_RUN_NUMBER}"
           APK="app/build/outputs/apk/debug/app-debug.apk"
-          gh release create "$TAG" "$APK#LUMORA-AI-0.7.0.apk" \
-            --title "LUMORA AI 0.7.0 Beta" \
-            --notes "Experimental Android APK. Built by GitHub Actions for device testing." \
-            --latest=false
+          gh release create "$TAG" "$APK#LUMORA-AI-0.8.0.apk" --title "LUMORA AI 0.8.0 Beta" --notes "Experimental Camera2 capability and native YUV processing foundation. Device validation required." --prerelease --latest=false
