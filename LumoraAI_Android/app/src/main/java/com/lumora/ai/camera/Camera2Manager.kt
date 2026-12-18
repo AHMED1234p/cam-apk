@@ -90,7 +90,7 @@ class Camera2Manager(context: Context) {
                 },
                 supportsManualSensor = manual,
                 supportsRaw = rawAdvertised && rawSizes.isNotEmpty(),
-                supportsBurst = processedOutputs >= 2,
+                supportsBurst = caps.contains(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_BURST_CAPTURE),
                 isoRange = if (manual) characteristics.get(
                     CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE
                 ) else null,
