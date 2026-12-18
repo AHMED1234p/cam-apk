@@ -19,6 +19,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.Camera2CameraInfo
 import androidx.camera.camera2.interop.CaptureRequestOptions
@@ -115,6 +116,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalCamera2Interop::class)
 @Composable
 private fun LumoraCamera() {
     val context = LocalContext.current
@@ -162,7 +164,7 @@ private fun LumoraCamera() {
         }
     }
 
-    LaunchedEffect(previewView, lensFacing, hasPermission) {
+    LaunchedEffect(previewView, lensFacing, hasPermission, videoMode) {
         val view = previewView
         if (view != null && hasPermission) {
             val future = ProcessCameraProvider.getInstance(context)
@@ -179,9 +181,13 @@ private fun LumoraCamera() {
                         .build()
                     val video = VideoCapture.withOutput(recorder)
                     val selector = CameraSelector.Builder().requireLensFacing(lensFacing).build()
-                    val boundCamera = provider.bindToLifecycle(lifecycleOwner, selector, preview, capture, video)
-                    imageCapture = capture
-                    videoCapture = video
+                    val boundCamera = if (videoMode) {
+                        provider.bindToLifecycle(lifecycleOwner, selector, preview, video)
+                    } else {
+                        provider.bindToLifecycle(lifecycleOwner, selector, preview, capture)
+                    }
+                    imageCapture = if (videoMode) null else capture
+                    videoCapture = if (videoMode) video else null
                     camera = boundCamera
                     exposureMin = boundCamera.cameraInfo.exposureState.exposureCompensationRange.lower
                     exposureMax = boundCamera.cameraInfo.exposureState.exposureCompensationRange.upper
