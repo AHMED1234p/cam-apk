@@ -8,6 +8,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -76,7 +78,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -121,6 +125,7 @@ class MainActivity : ComponentActivity() {
 private fun LumoraCamera() {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val scope = rememberCoroutineScope()
     var hasPermission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
@@ -459,20 +464,20 @@ private fun LumoraCamera() {
                                     Toast.makeText(context, "الكاميرا غير جاهزة بعد", Toast.LENGTH_SHORT).show()
                                 } else {
                                     busy = true
-                                    val values = ContentValues().apply {
-                                        put(MediaStore.Images.Media.DISPLAY_NAME, "LUMORA_${System.currentTimeMillis()}.jpg")
-                                        put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-                                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/LumoraAI")
-                                    }
-                                    val output = ImageCapture.OutputFileOptions.Builder(context.contentResolver,
-                                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values).build()
+                                    val temp = File(context.cacheDir, "lumora_${System.currentTimeMillis()}.jpg")
+                                    val output = ImageCapture.OutputFileOptions.Builder(temp).build()
                                     capture.takePicture(output, ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageSavedCallback {
                                         override fun onImageSaved(result: ImageCapture.OutputFileResults) {
-                                            busy = false
-                                            Toast.makeText(context, "تم حفظ الصورة في Pictures/LumoraAI", Toast.LENGTH_SHORT).show()
+                                            scope.launch {
+                                                val saved = withContext(Dispatchers.IO) { saveFilteredPhoto(context, temp, selectedLook.key) }
+                                                temp.delete()
+                                                busy = false
+                                                Toast.makeText(context, if (saved != null) "تم حفظ الصورة مع الفلتر في Pictures/LumoraAI" else "تعذر حفظ الصورة", Toast.LENGTH_SHORT).show()
+                                            }
                                         }
                                         override fun onError(exception: ImageCaptureException) {
                                             busy = false
+                                            temp.delete()
                                             Toast.makeText(context, "فشل التقاط الصورة: ${exception.message}", Toast.LENGTH_SHORT).show()
                                         }
                                     })
@@ -527,4 +532,34 @@ private fun colorMatrixFor(key: String): FloatArray = when (key) {
         0f, 0f, 1f, 0f, 0f,
         0f, 0f, 0f, 1f, 0f
     )
+}
+
+ 
+private fun saveFilteredPhoto(context: Context, source: File, filter: String): Uri? {
+    val original = BitmapFactory.decodeFile(source.absolutePath) ?: return null
+    val output = Bitmap.createBitmap(original.width, original.height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(output)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        colorFilter = ColorMatrixColorFilter(ColorMatrix(colorMatrixFor(filter)))
+    }
+    canvas.drawBitmap(original, 0f, 0f, paint)
+    original.recycle()
+    val values = ContentValues().apply {
+        put(MediaStore.Images.Media.DISPLAY_NAME, "LUMORA_${System.currentTimeMillis()}.jpg")
+        put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/LumoraAI")
+    }
+    val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: run {
+        output.recycle()
+        return null
+    }
+    return try {
+        context.contentResolver.openOutputStream(uri)?.use { it -> output.compress(Bitmap.CompressFormat.JPEG, 96, it) }
+        output.recycle()
+        uri
+    } catch (_: Exception) {
+        output.recycle()
+        context.contentResolver.delete(uri, null, null)
+        null
+    }
 }
