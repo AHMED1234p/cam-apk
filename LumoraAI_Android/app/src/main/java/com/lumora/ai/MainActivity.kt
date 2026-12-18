@@ -8,7 +8,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.ColorMatrix
+import android.graphics.ColorMatrix as AndroidColorMatrix
 import android.graphics.ColorMatrixColorFilter
 import android.net.Uri
 import android.os.Build
@@ -540,7 +540,7 @@ private fun saveFilteredPhoto(context: Context, source: File, filter: String): U
     val output = Bitmap.createBitmap(original.width, original.height, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(output)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        colorFilter = ColorMatrixColorFilter(ColorMatrix(colorMatrixFor(filter)))
+        colorFilter = ColorMatrixColorFilter(AndroidColorMatrix(colorMatrixFor(filter)))
     }
     canvas.drawBitmap(original, 0f, 0f, paint)
     original.recycle()
