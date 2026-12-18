@@ -62,6 +62,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
@@ -112,8 +114,8 @@ private data class ManualCaps(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(8, 9, 12)
-        window.navigationBarColor = android.graphics.Color.rgb(8, 9, 12)
+        window.statusBarColor = android.graphics.Color.rgb(7, 8, 11)
+        window.navigationBarColor = android.graphics.Color.rgb(7, 8, 11)
         setContent { LumoraCamera() }
     }
 }
@@ -242,29 +244,34 @@ private fun LumoraCamera() {
     }
 
     MaterialTheme(colorScheme = darkColorScheme(
-        primary = Color(0xFFD9B66F), secondary = Color(0xFFB8A078),
-        background = Color(0xFF08090C), surface = Color(0xFF15171D), onSurface = Color(0xFFF5F3EE)
+        primary = Color(0xFFE7C477), secondary = Color(0xFFB9A16D),
+        background = Color(0xFF07080B), surface = Color(0xFF141720), onSurface = Color(0xFFF5F3EE)
     )) {
         Column(
-            Modifier.fillMaxSize().background(Color(0xFF08090C)).padding(horizontal = 14.dp),
+            Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF11141B), Color(0xFF08090D), Color(0xFF050609)))).padding(horizontal = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("LUMORA", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp)
-                    Text("PRO CAMERA STUDIO", color = Color(0xFFD9B66F), fontSize = 9.sp, letterSpacing = 2.sp)
+                    Text("LUMORA", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.5.sp)
+                    Text("CREATIVE CAMERA", color = Color(0xFFE7C477), fontSize = 9.sp, letterSpacing = 2.8.sp)
                 }
-                IconButton(onClick = { showGrid = !showGrid }) {
-                    Icon(Icons.Default.GridOn, contentDescription = "Grid", tint = if (showGrid) Color(0xFFD9B66F) else Color.White)
+                Surface(color = Color(0xFF1B1E27), shape = CircleShape, border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF303440))) {
+                    IconButton(onClick = { showGrid = !showGrid }) {
+                        Icon(Icons.Default.GridOn, contentDescription = "Grid", tint = if (showGrid) Color(0xFFE7C477) else Color.White)
+                    }
                 }
-                IconButton(onClick = { showSettings = !showSettings }) {
-                    Icon(Icons.Default.Settings, contentDescription = "Settings", tint = if (showSettings) Color(0xFFD9B66F) else Color.White)
+                Spacer(Modifier.width(8.dp))
+                Surface(color = Color(0xFF1B1E27), shape = CircleShape, border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF303440))) {
+                    IconButton(onClick = { showSettings = !showSettings }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Settings", tint = if (showSettings) Color(0xFFE7C477) else Color.White)
+                    }
                 }
             }
 
             Box(
                 Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                    .border(1.dp, Color(0xFF292A30), RoundedCornerShape(24.dp))
+                    .shadow(18.dp, RoundedCornerShape(28.dp)).border(1.dp, Color(0xFF343945), RoundedCornerShape(28.dp))
                     .pointerInput(camera, maxZoom) {
                         detectTransformGestures { _, _, zoomChange, _ ->
                             val next = (zoom * zoomChange).coerceIn(1f, maxZoom.coerceAtLeast(1f))
@@ -326,25 +333,25 @@ private fun LumoraCamera() {
             }
 
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.Center) {
-                FilterChip(selected = !videoMode, onClick = { if (!isRecording) videoMode = false }, label = { Text("PHOTO") })
-                Spacer(Modifier.width(8.dp))
-                FilterChip(selected = videoMode, onClick = { if (!isRecording) videoMode = true }, label = { Text("VIDEO") })
+                FilterChip(selected = !videoMode, onClick = { if (!isRecording) videoMode = false }, label = { Text("PHOTO", letterSpacing = 1.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF3A3020), selectedLabelColor = Color(0xFFFFD98A), containerColor = Color(0xFF171B23), labelColor = Color(0xFFB8BBC4)), border = FilterChipDefaults.filterChipBorder(enabled = true, selected = !videoMode, borderColor = Color(0xFF343A46), selectedBorderColor = Color(0xFFE7C477)))
+                Spacer(Modifier.width(10.dp))
+                FilterChip(selected = videoMode, onClick = { if (!isRecording) videoMode = true }, label = { Text("VIDEO", letterSpacing = 1.sp) }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFF3A3020), selectedLabelColor = Color(0xFFFFD98A), containerColor = Color(0xFF171B23), labelColor = Color(0xFFB8BBC4)), border = FilterChipDefaults.filterChipBorder(enabled = true, selected = videoMode, borderColor = Color(0xFF343A46), selectedBorderColor = Color(0xFFE7C477)))
             }
 
             Row(Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("LIVE LOOKS", color = Color(0xFF9B9BA2), fontSize = 9.sp, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
+                Text("LIVE LOOKS", color = Color(0xFFAEB3BE), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.8.sp, modifier = Modifier.weight(1f))
                 Text(selectedLook.name, color = Color(0xFFD9B66F), fontSize = 10.sp)
             }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 looks.forEach { look ->
                     val selected = selectedLook == look
                     Surface(
-                        color = if (selected) Color(0xFF40351F) else Color(0xFF17191F),
-                        shape = RoundedCornerShape(12.dp),
+                        color = if (selected) Color(0xFF332B1D) else Color(0xFF171B23),
+                        shape = RoundedCornerShape(15.dp),
                         border = androidx.compose.foundation.BorderStroke(1.dp, if (selected) Color(0xFFD9B66F) else Color(0xFF292B32)),
                         modifier = Modifier.clickable { selectedLook = look }
                     ) {
-                        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                             Text(look.name, color = if (selected) Color(0xFFFFD98A) else Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                             Text(look.subtitle, color = Color(0xFF999AA2), fontSize = 8.sp)
                         }
@@ -353,7 +360,7 @@ private fun LumoraCamera() {
             }
 
             Row(Modifier.fillMaxWidth().padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("SHOOTING RECIPES", color = Color(0xFF9B9BA2), fontSize = 9.sp, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
+                Text("SHOOTING RECIPES", color = Color(0xFFAEB3BE), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.7.sp, modifier = Modifier.weight(1f))
                 TextButton(onClick = { showTemplates = !showTemplates }) { Text(if (showTemplates) "إخفاء" else "عرض", color = Color(0xFFD9B66F), fontSize = 9.sp) }
             }
             AnimatedVisibility(showTemplates) {
@@ -425,7 +432,7 @@ private fun LumoraCamera() {
                 IconButton(onClick = { if (!isRecording) lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) CameraSelector.LENS_FACING_FRONT else CameraSelector.LENS_FACING_BACK }) {
                     Icon(Icons.Default.FlipCameraAndroid, contentDescription = "Switch camera", tint = Color.White)
                 }
-                Box(Modifier.size(62.dp).clip(CircleShape).background(if (isRecording) Color(0xFFB83232) else Color(0xFFD9B66F)).padding(5.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(70.dp).shadow(12.dp, CircleShape).clip(CircleShape).background(if (isRecording) Color(0xFFB83232) else Color(0xFFE7C477)).padding(5.dp), contentAlignment = Alignment.Center) {
                     Button(
                         onClick = {
                             if (videoMode) {
@@ -483,8 +490,8 @@ private fun LumoraCamera() {
                                 }
                             }
                         },
-                        modifier = Modifier.fillMaxSize(), shape = CircleShape, contentPadding = PaddingValues(0.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.White), enabled = !busy
+                        modifier = Modifier.fillMaxSize().border(2.dp, Color.White.copy(alpha = 0.9f), CircleShape), shape = CircleShape, contentPadding = PaddingValues(0.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFF8E8)), enabled = !busy
                     ) { if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.Black) }
                 }
                 IconButton(onClick = { showPro = !showPro }) { Icon(Icons.Default.Tune, contentDescription = "Pro controls", tint = if (showPro) Color(0xFFD9B66F) else Color.White) }
